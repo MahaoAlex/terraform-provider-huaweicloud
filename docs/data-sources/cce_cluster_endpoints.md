@@ -14,6 +14,8 @@ Use this data source to get the access addresses of a CCE cluster within HuaweiC
    access URLs and their types (`Internal` or `External`) returned by the cluster details API. This data source
    calls the cluster access address API and additionally returns the private endpoint, public endpoint,
    dynamic EIP flag and EIP bandwidth information of the cluster.
+   The `private_endpoint` corresponds to the `Internal` address, and the `public_endpoint` corresponds to the
+   `External` address (it can be an empty string when no EIP is bound).
 
 ## Example Usage
 
