@@ -519,6 +519,79 @@ func TestDataSourceCCEClusterNodeLabelsRead(t *testing.T) {
 		}, poolBLabels[1])
 	})
 
+	t.Run("response order changes produce stable output", func(t *testing.T) {
+		firstBody := `{
+			"spec": {
+				"pool-b": {
+					"role": ["z", "a"]
+				},
+				"DefaultPool": {
+					"role": ["z", "a", "a"],
+					"zone": ["az2", "az1"]
+				}
+			}
+		}`
+		secondBody := `{
+			"spec": {
+				"DefaultPool": {
+					"zone": ["az1", "az2"],
+					"role": ["a", "z", "a"]
+				},
+				"pool-b": {
+					"role": ["a", "z"]
+				}
+			}
+		}`
+		server := newMockCCEServer(t,
+			mockResponse{status: http.StatusOK, body: firstBody},
+			mockResponse{status: http.StatusOK, body: secondBody},
+		)
+		cfg := newMockCCEClientConfig(server)
+
+		read := func() []interface{} {
+			d := DataSourceCCEClusterNodeLabels().TestResourceData()
+			assert.NoError(t, d.Set("cluster_id", "cluster-1"))
+			diags := dataSourceCCEClusterNodeLabelsRead(context.Background(), d, cfg)
+			if diags.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", diags)
+			}
+			return d.Get("node_pool_labels").([]interface{})
+		}
+
+		first := read()
+		second := read()
+		assert.Equal(t, first, second)
+
+		if len(first) != 2 {
+			t.Fatalf("expected 2 node pool label blocks, got %d", len(first))
+		}
+		defaultPool := first[0].(map[string]interface{})
+		assert.Equal(t, "DefaultPool", defaultPool["node_pool_id"])
+		defaultLabels := defaultPool["labels"].([]interface{})
+		if len(defaultLabels) != 2 {
+			t.Fatalf("expected 2 labels in default pool, got %d", len(defaultLabels))
+		}
+		assert.Equal(t, map[string]interface{}{
+			"key":    "role",
+			"values": []interface{}{"a", "a", "z"},
+		}, defaultLabels[0])
+		assert.Equal(t, map[string]interface{}{
+			"key":    "zone",
+			"values": []interface{}{"az1", "az2"},
+		}, defaultLabels[1])
+
+		poolB := first[1].(map[string]interface{})
+		assert.Equal(t, "pool-b", poolB["node_pool_id"])
+		poolBLabels := poolB["labels"].([]interface{})
+		if len(poolBLabels) != 1 {
+			t.Fatalf("expected 1 label in pool-b, got %d", len(poolBLabels))
+		}
+		assert.Equal(t, map[string]interface{}{
+			"key":    "role",
+			"values": []interface{}{"a", "z"},
+		}, poolBLabels[0])
+	})
+
 	t.Run("empty spec and legal empty response clears previous values", func(t *testing.T) {
 		server := newMockCCEServer(t,
 			mockResponse{status: http.StatusOK, body: `{"spec":{"DefaultPool":{"key1":["value1"]}}}`},

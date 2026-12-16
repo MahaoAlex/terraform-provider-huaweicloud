@@ -59,7 +59,7 @@ func DataSourceCCEClusterNodeLabels() *schema.Resource {
 										Type:        schema.TypeList,
 										Computed:    true,
 										Elem:        &schema.Schema{Type: schema.TypeString},
-										Description: `The values of the label.`,
+										Description: `The values of the label, sorted in ascending order.`,
 									},
 								},
 							},
@@ -156,6 +156,7 @@ func flattenClusterNodeLabels(spec gjson.Result) []interface{} {
 			for _, value := range labelMap[key].Array() {
 				values = append(values, value.String())
 			}
+			sort.Strings(values)
 			labels = append(labels, map[string]any{
 				"key":    key,
 				"values": values,

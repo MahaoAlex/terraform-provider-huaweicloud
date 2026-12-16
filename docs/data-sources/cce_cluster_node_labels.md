@@ -51,4 +51,4 @@ The `labels` block supports:
 
 * `key` - The key of the label.
 
-* `values` - The values of the label.
+* `values` - The values of the label, sorted in ascending order.
