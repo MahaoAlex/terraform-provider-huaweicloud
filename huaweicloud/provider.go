@@ -750,6 +750,11 @@ func Provider() *schema.Provider {
 			"huaweicloud_cce_cluster_upgrade_info":               cce.DataSourceCceClusterUpgradeInfo(),
 			"huaweicloud_cce_cluster_pod_identity_assume_agency": cce.DataSourceCCEClusterPodIdentityAssumeAgency(),
 			"huaweicloud_cce_cluster_pod_identity_associations":  cce.DataSourceCCEClusterPodIdentityAssociations(),
+			"huaweicloud_cce_availability_zones":                 cce.DataSourceCCEAvailabilityZones(),
+			"huaweicloud_cce_cluster_endpoints":                  cce.DataSourceCCEClusterEndpoints(),
+			"huaweicloud_cce_cluster_node_labels":                cce.DataSourceCCEClusterNodeLabels(),
+			"huaweicloud_cce_feature_gates":                      cce.DataSourceCCEFeatureGates(),
+			"huaweicloud_cce_partitions":                         cce.DataSourceCCEPartitions(),
 
 			"huaweicloud_cce_autopilot_addon_templates":      cceautopilot.DataSourceCceAutopilotAddonTemplates(),
 			"huaweicloud_cce_autopilot_clusters":             cceautopilot.DataSourceCceAutopilotClusters(),
